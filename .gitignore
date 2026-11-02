@@ -15,7 +15,6 @@ src/prototype
 *.tar.gz
 strings/
 strings-backup/
-lib/
 flow/
 test/
 bad/

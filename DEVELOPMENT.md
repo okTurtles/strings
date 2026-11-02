@@ -49,15 +49,14 @@ rm -f strings.mac && dune clean && DUNE_PROFILE=release dune build src/cli/strin
 ```sh
 # Don't forget to update the version number in [strings.ml]
 
-# Builds for the host architecture (x86_64 or aarch64)
+# Builds a static binary for the host architecture (x86_64 or aarch64), with the `static` dune profile
 docker build . -t strings:latest
 
 STRINGS_CID="$(docker create strings:latest)" \
-&& rm -rf strings.linux "strings.linux-$(uname -m).tar.gz" lib \
+&& rm -rf strings.linux "strings.linux-$(uname -m).tar.gz" \
 && docker cp "$STRINGS_CID":/app/strings.exe strings.linux \
-&& docker cp "$STRINGS_CID":/app/lib lib \
 && docker rm "$STRINGS_CID" \
-&& tar czvf "strings.linux-$(uname -m).tar.gz" strings.linux lib
+&& tar czvf "strings.linux-$(uname -m).tar.gz" strings.linux
 
 # Trying it on Ubuntu 20.04
 docker run -it --rm \
@@ -66,7 +65,6 @@ docker run -it --rm \
   -w /repo \
   ubuntu:20.04
   # Then run:
-  ## apt-get update && apt-get install musl
   ## /app/strings.linux frontend
 ```
 

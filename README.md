@@ -180,11 +180,7 @@ tar xzvf strings.linux-$(uname -m).tar.gz # unzip
 ./strings.linux src/
 ```
 - **MacOS**: Monterey or newer
-- **Linux** and **WSL** (x86_64 or aarch64/arm64)
-  - Ubuntu 20.04 or newer
-  - Debian 11 (Bullseye) or newer
-  - You'll need to install your Linux distribution's `musl` package: `apt-get install musl`
-  - Make sure the `lib` directory stays in the same directory as `strings.linux`
+- **Linux** and **WSL** (x86_64 or aarch64/arm64): any distribution. The binary is statically linked, so it needs no extra packages.
 
 ## Historical AI Usage
 

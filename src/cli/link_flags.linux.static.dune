@@ -1,0 +1,3 @@
+; Used by the Linux release build (Dockerfile, Alpine/musl).
+; A static musl binary needs no musl loader or shared libraries on the user's machine.
+(-ccopt -static)

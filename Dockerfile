@@ -8,7 +8,7 @@ RUN apk update \
   && apk upgrade \
   && apk add --no-cache \
     bash build-base ca-certificates cmake curl git libev-dev linux-headers m4 make \
-    npm opam openssl patchelf perl pkgconfig sudo tar unzip xz \
+    npm opam openssl perl pkgconfig sudo tar unzip xz \
   && adduser -D opam \
   && echo 'opam ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
 
@@ -21,7 +21,9 @@ WORKDIR /app
 
 COPY strings.opam .
 
-ENV DUNE_PROFILE release
+# The `static` profile is `release` plus a fully static link (src/cli/link_flags.linux.static.dune).
+# The binary then runs on any Linux distro of the same arch: it needs no musl loader and no shared libraries.
+ENV DUNE_PROFILE=static
 
 RUN opam update \
   && OPAMYES=1 opam install . --deps-only
@@ -51,7 +53,4 @@ RUN echo '=== Building ===' \
   && opam exec -- dune build src/cli/strings.exe \
   && cp /app/_build/default/src/cli/strings.exe . \
   && chmod 755 strings.exe \
-  && strip strings.exe \
-  && mkdir lib \
-  && ldd strings.exe | awk '$2 == "=>" && $3 !~ /ld-musl/ {print $1, $3}' | sort | uniq | awk '{print $2}' | xargs -n1 -I{} -- cp {} lib/ \
-  && patchelf --set-rpath '$ORIGIN/lib' strings.exe
+  && strip strings.exe

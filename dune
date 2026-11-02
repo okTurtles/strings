@@ -4,7 +4,8 @@
     (flags (:standard -warn-error -A))
     (ocamlopt_flags -Oclassic)
   )
-  (release
+  ; `release`, and `static` (the Linux release binary, see Dockerfile)
+  (_
     (flags (:standard -warn-error -A))
     (ocamlopt_flags -O3 -unbox-closures)
   )
