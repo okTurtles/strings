@@ -14,8 +14,11 @@ let fn_name_of_kind = function
 
 external stub_init_contexts : int -> (unit, string) Result.t = "stub_init_contexts"
 
-external stub_extract : int -> string -> fn_name:string -> (string array * string array, string) Result.t
-  = "stub_extract"
+external stub_extract_start :
+  int -> string -> fn_name:string -> notification:Lwt_unix.notification -> unit = "stub_extract_start"
+
+external stub_extract_finish : int -> (string array * string array, string) Result.t
+  = "stub_extract_finish"
 
 let num_threads = 4
 
@@ -79,7 +82,13 @@ let extract kind code =
     | Pug -> clean_pug code
   in
   let fn_name = fn_name_of_kind kind in
-  Lwt_pool.use js_contexts (fun id -> Lwt_preemptive.detach (fun () -> stub_extract id code ~fn_name) ())
+  Lwt_pool.use js_contexts (fun id ->
+    (* The JS thread of this context does the work, then wakes us up with the notification *)
+    let finished, resolver = Lwt.wait () in
+    let notification = Lwt_unix.make_notification ~once:true (Lwt.wakeup_later resolver) in
+    stub_extract_start id code ~fn_name ~notification;
+    let+ () = finished in
+    stub_extract_finish id )
 
 let extract_to_collector (collector : Utils.Collector.t) kind code =
   extract kind code >|= function

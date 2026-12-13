@@ -1,7 +1,7 @@
 (library
   (name parsing_tests)
   (inline_tests)
-  (libraries parsing utils core lwt lwt.unix angstrom-lwt-unix)
+  (libraries parsing quickjs utils core lwt lwt.unix angstrom-lwt-unix)
   (preprocess (pps ppx_jane ppx_inline_test))
 )
 

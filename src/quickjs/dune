@@ -12,12 +12,10 @@
     ppx_jane
   ))
   (foreign_stubs (language cxx) (names quickjs)
-    (flags -std=c++17 -O3 -Wall -fPIC -I.
-      -Xpreprocessor -fopenmp
-    )
+    (flags -std=c++17 -O3 -Wall -fPIC -I.)
   )
   (c_library_flags (-lstdc++))
-  (foreign_archives quickjs omp)
+  (foreign_archives quickjs)
 )
 
 (rule
@@ -49,32 +47,6 @@
   (targets libquickjs.a)
   (action (bash "
     cp %{project_root}/../../quickjs/libquickjs.a .
-  "))
-  (mode standard)
-)
-(rule
-  (targets libomp.a)
-  (action (bash "
-    OUT=\"libomp.a\"
-    PATHS=\"
-      /usr/local/Cellar/libomp/*/lib/libomp.a
-      /opt/homebrew/Cellar/libomp/*/lib/libomp.a
-      /usr/lib/x86_64-linux-gnu/libomp.a
-      /usr/lib/x86_64-linux-gnu/libgomp.a
-      /usr/lib/libgomp.a
-      /usr/lib/gcc/x86_64-linux-gnu/*/libgomp.a
-      /usr/lib/gcc/aarch64-redhat-linux/*/libgomp.a
-    \"
-    for p in $PATHS; do
-      for matched_path in $p; do
-        if [ -f \"$matched_path\" ]; then
-          cp \"$matched_path\" \"$OUT\"
-          exit 0
-        fi
-      done
-    done
-    echo \"Error: Could not find libomp.a or libgomp.a\" >&2
-    exit 1
   "))
   (mode standard)
 )

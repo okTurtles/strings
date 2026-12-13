@@ -115,3 +115,25 @@ let%test_unit "astro_args_and_script_block" =
   let scripts = Queue.to_list collector.possible_scripts in
   [%test_eq: bool] (List.exists scripts ~f:(String.is_substring ~substring:"LTags(\"strong\")")) true;
   [%test_eq: bool] (List.exists scripts ~f:(String.is_substring ~substring:"L('From Script')")) true
+
+let extract_typescript source =
+  let collector = Utils.Collector.create ~path:"test.ts" in
+  Lwt_main.run (Quickjs.extract_to_collector collector Typescript source);
+  collector
+
+(* The TypeScript parser recurses for each nesting level *)
+let nested_typescript ~depth =
+  sprintf "%sL('Deep')%s" (String.concat (List.init depth ~f:(Fn.const "f("))) (String.make depth ')')
+
+let%test_unit "typescript_deeply_nested_code" =
+  let collector = extract_typescript (nested_typescript ~depth:100) in
+  [%test_eq: string list] (Queue.to_list collector.file_errors) [];
+  [%test_eq: string list] (Queue.to_list collector.strings) [ "Deep" ]
+
+let%test_unit "typescript_too_deeply_nested_code_is_a_file_error" =
+  (* The JS stack limit must stop the recursion before the thread's stack ends (SIGSEGV) *)
+  let collector = extract_typescript (nested_typescript ~depth:100_000) in
+  [%test_eq: bool]
+    (Queue.exists collector.file_errors ~f:(String.is_prefix ~prefix:"stack overflow"))
+    true;
+  [%test_eq: string list] (Queue.to_list collector.strings) []

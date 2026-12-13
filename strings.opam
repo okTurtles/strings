@@ -24,7 +24,7 @@ depends: [
   "angstrom-lwt-unix"
   "core" { >= "v0.16.0" }
   "core_unix" { >= "v0.16.0" }
-  "lwt"
+  "lwt" { >= "6.0.0" }
   "ppx_deriving"
   "ppx_deriving_yojson"
   "ppx_gen_rec"

@@ -27,7 +27,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y npm xz-utils libomp-dev llvm-dev
+          sudo apt-get install -y npm xz-utils llvm-dev
           opam install . --deps-only --update-invariant
           npm install --no-save typescript@6 browserify pug-lexer pug-parser pug-walk
 

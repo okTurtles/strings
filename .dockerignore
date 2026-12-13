@@ -21,4 +21,3 @@ src/sedlex
 src/collections
 src/quickjs/runtime.js
 src/quickjs/libquickjs.a
-src/quickjs/libomp.a
